@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-
+import { signupUser } from "../services/api";
 
 const SignUp = () => {
   const navigate = useNavigate();
+  const [apiError, setApiError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const {
     register,
@@ -14,8 +17,11 @@ const SignUp = () => {
 
   const password = watch("password");
 
-  const onSubmit = (data) => {
-    const user = {
+  const onSubmit = async (data) => {
+    setApiError("");
+    setLoading(true);
+
+    const payload = {
       firstName: data.firstName,
       lastName: data.lastName,
       email: data.email,
@@ -23,21 +29,27 @@ const SignUp = () => {
       password: data.password,
     };
 
-    localStorage.setItem(
-      "registeredUser",
-      JSON.stringify(user)
-    );
-
-    alert("Signup Successful ");
-    navigate("/signin");
+    try {
+      await signupUser(payload);
+      alert("Account created successfully! Please sign in.");
+      navigate("/signin");
+    } catch (err) {
+      setApiError(err.message || "Failed to create account. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="auth-wrapper">
       <div className="auth-card">
-        <h2 className="auth-title">
-          Create Account
-        </h2>
+        <h2 className="auth-title">Create Account</h2>
+
+        {apiError && (
+          <div className="alert alert-danger py-2" role="alert">
+            {apiError}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit(onSubmit)}>
           {/* First Name */}
@@ -51,8 +63,8 @@ const SignUp = () => {
               {...register("firstName", {
                 required: "First Name is required",
                 minLength: {
-                  value: 3,
-                  message: "Minimum 3 characters required",
+                  value: 2,
+                  message: "Minimum 2 characters required",
                 },
                 pattern: {
                   value: /^[A-Za-z\s]+$/,
@@ -93,8 +105,7 @@ const SignUp = () => {
               {...register("email", {
                 required: "Email is required",
                 pattern: {
-                  value:
-                    /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
                   message: "Enter valid email",
                 },
               })}
@@ -115,9 +126,8 @@ const SignUp = () => {
               {...register("phone", {
                 required: "Phone Number is required",
                 pattern: {
-                  value: /^[6-9]\d{9}$/,
-                  message:
-                    "Enter valid 10 digit mobile number",
+                  value: /^[0-9]{10}$/,
+                  message: "Enter valid 10 digit mobile number",
                 },
               })}
             />
@@ -136,11 +146,9 @@ const SignUp = () => {
               }`}
               {...register("password", {
                 required: "Password is required",
-                pattern: {
-                  value:
-                    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/,
-                  message:
-                    "8+ chars, uppercase, lowercase, number & special character",
+                minLength: {
+                  value: 6,
+                  message: "Password must be at least 6 characters",
                 },
               })}
             />
@@ -155,15 +163,12 @@ const SignUp = () => {
               type="password"
               placeholder="Confirm Password"
               className={`form-control ${
-                errors.confirmPassword
-                  ? "is-invalid"
-                  : ""
+                errors.confirmPassword ? "is-invalid" : ""
               }`}
               {...register("confirmPassword", {
                 required: "Confirm Password is required",
                 validate: (value) =>
-                  value === password ||
-                  "Passwords do not match",
+                  value === password || "Passwords do not match",
               })}
             />
             <div className="invalid-feedback">
@@ -178,15 +183,11 @@ const SignUp = () => {
               className="form-check-input"
               id="terms"
               {...register("terms", {
-                required:
-                  "Please accept Terms & Conditions",
+                required: "Please accept Terms & Conditions",
               })}
             />
 
-            <label
-              className="form-check-label"
-              htmlFor="terms"
-            >
+            <label className="form-check-label" htmlFor="terms">
               I agree to Terms & Conditions
             </label>
 
@@ -200,24 +201,21 @@ const SignUp = () => {
           <button
             type="submit"
             className="btn btn-primary w-100 auth-btn"
+            disabled={loading}
           >
-            Create Account
+            {loading ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 
         <p className="text-center mt-4">
           Already have an account?
-          <Link
-            to="/signin"
-            className="ms-1 text-decoration-none"
-          >
+          <Link to="/signin" className="ms-1 text-decoration-none">
             Login
           </Link>
         </p>
-
       </div>
     </div>
-  ); 
+  );
 };
 
 export default SignUp;

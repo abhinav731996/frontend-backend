@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "216a09fdb78a4007961571669c8fb9c8",
+    "firstName": "John",
+    "lastName": "Doe",
+    "email": "john.doe@example.com",
+    "phone": "9876543210",
+    "password": "$2b$12$K5Y6J6OQgTWsknTl2OxRmew9DMBktrbyBtJFD69/Gitg8qrRoI14C"
+  },
+  {
+    "id": "56f04d6259754f9a9ebbe2b26333338f",
+    "firstName": "abhinav",
+    "lastName": "sharma",
+    "email": "abhi@gmail.com",
+    "phone": "9087654321",
+    "password": "$2b$12$EovsboLTXxKy7HnuMe3OfOrXe5CAaE3Tk8X0f1kVGefOfbI.97DWa"
+  },
+  {
+    "id": "2fc7df2ee5164a90aa7d49656e12e764",
+    "firstName": "kaushik",
+    "lastName": "mishra",
+    "email": "kaushik@gmail.com",
+    "phone": "9089765432",
+    "password": "$2b$12$F3ZBjDL1.0LeWNHJ5FC/COIxRA71oGl3tGZveX2ZthiUvUOOk3fwS"
+  }
+]

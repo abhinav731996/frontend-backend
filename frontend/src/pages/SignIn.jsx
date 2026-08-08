@@ -1,51 +1,51 @@
 import { useState } from "react";
-import { Container, Form, Button } from "react-bootstrap";
+import { Container, Form, Button, Alert } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
+import { loginUser } from "../services/api";
 
 const SignIn = () => {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg("");
+    setLoading(true);
 
-    const user = JSON.parse(
-      localStorage.getItem("registeredUser")
-    );
-
-    if (
-      user &&
-      user.email === email &&
-      user.password === password
-    ) {
-      localStorage.setItem(
-        "user",
-        JSON.stringify(user)
-      );
+    try {
+      const data = await loginUser({ email, password });
+      
+      // Store JWT token and user profile in localStorage
+      localStorage.setItem("token", data.access_token);
+      localStorage.setItem("user", JSON.stringify(data.user));
 
       navigate("/");
-    } else {
-      alert("Invalid Credentials");
+    } catch (err) {
+      setErrorMsg(err.message || "Invalid credentials. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <Container className="auth-wrapper">
       <div className="auth-card">
-        <h2 className="auth-title">
-          Welcome Back
-        </h2>
+        <h2 className="auth-title">Welcome Back</h2>
+
+        {errorMsg && <Alert variant="danger">{errorMsg}</Alert>}
 
         <Form onSubmit={handleSubmit}>
           <Form.Group className="mb-3">
             <Form.Control
               type="email"
               placeholder="Email Address"
-              onChange={(e) =>
-                setEmail(e.target.value)
-              }
+              value={email}
+              required
+              onChange={(e) => setEmail(e.target.value)}
             />
           </Form.Group>
 
@@ -53,18 +53,19 @@ const SignIn = () => {
             <Form.Control
               type="password"
               placeholder="Password"
-              onChange={(e) =>
-                setPassword(e.target.value)
-              }
+              value={password}
+              required
+              onChange={(e) => setPassword(e.target.value)}
             />
           </Form.Group>
 
           <Button
             variant="primary"
-            className="auth-btn"
+            className="auth-btn w-100"
             type="submit"
+            disabled={loading}
           >
-            Sign In
+            {loading ? "Signing In..." : "Sign In"}
           </Button>
         </Form>
 
