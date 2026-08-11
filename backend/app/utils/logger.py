@@ -1,20 +1,23 @@
 import logging
-import sys
+import os
 
-def setup_logger(name: str = "app") -> logging.Logger:
-    logger = logging.getLogger(name)
-    logger.setLevel(logging.INFO)
 
-    if not logger.handlers:
-        console_handler = logging.StreamHandler(sys.stdout)
-        console_handler.setLevel(logging.INFO)
-        formatter = logging.Formatter(
-            "[%(asctime)s] [%(levelname)s] [%(name)s]: %(message)s",
-            datefmt="%Y-%m-%d %H:%M:%S"
-        )
-        console_handler.setFormatter(formatter)
-        logger.addHandler(console_handler)
+LOG_FOLDER = "app/logs"
 
-    return logger
+os.makedirs(
+    LOG_FOLDER,
+    exist_ok=True
+)
 
-logger = setup_logger("fastapi_app")
+
+logging.basicConfig(
+    filename=os.path.join(
+        LOG_FOLDER,
+        "app.log"
+    ),
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s"
+)
+
+
+logger = logging.getLogger(__name__)
